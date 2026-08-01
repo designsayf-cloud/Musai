@@ -211,6 +211,12 @@
           <option value=", 3d render, octane render, soft lighting">3D Render</option>
         </select>
       </div>
+      <div class="row">
+        <select id="model">
+          <option value="flux">Mesin: Flux (detail, agak lambat)</option>
+          <option value="turbo">Mesin: Turbo (cepat, gaya beda)</option>
+        </select>
+      </div>
       <button id="generateBtn">Cuci Gambar</button>
     </div>
 
@@ -232,6 +238,7 @@
   const promptEl = document.getElementById('prompt');
   const ratioEl = document.getElementById('ratio');
   const styleEl = document.getElementById('style');
+  const modelEl = document.getElementById('model');
   const btn = document.getElementById('generateBtn');
   const img = document.getElementById('resultImg');
   const hint = document.getElementById('hint');
@@ -247,7 +254,7 @@
     const fullPrompt = rawPrompt + styleEl.value;
     const [w,h] = ratioEl.value.split('x');
     const encoded = encodeURIComponent(fullPrompt);
-    return `https://image.pollinations.ai/prompt/${encoded}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+    return `https://image.pollinations.ai/prompt/${encoded}?width=${w}&height=${h}&seed=${seed}&nologo=true&enhance=true&model=${modelEl.value}`;
   }
 
   function generate(){
@@ -295,166 +302,6 @@
       btn.textContent = 'Cuci Gambar';
       hint.style.display = 'block';
       hint.textContent = 'Gagal memuat gambar, atau kelamaan (biasanya di atas 60 detik berarti server lagi sibuk). Coba lagi ya.';
-    };
-    loader.src = url;
-  }
-
-  btn.addEventListener('click', generate);
-  regenBtn.addEventListener('click', generate);
-  downloadBtn.addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.href = img.src;
-    a.download = 'gambar-ai.jpg';
-    a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  });
-
-  promptEl.addEventListener('keydown', (e) => {
-    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){
-      generate();
-    }
-  });
-</script>
-</body>
-</html>
-  }
-  .stage .status{
-    position:absolute; bottom:10px; left:12px;
-    font-family:'JetBrains Mono',monospace;
-    font-size:10px;
-    letter-spacing:.1em;
-    color:var(--amber);
-    text-transform:uppercase;
-    opacity:0;
-    transition:opacity .3s ease;
-  }
-  .stage .status.show{opacity:1;}
-  .stage .status .dot{
-    display:inline-block; width:6px; height:6px; border-radius:50%;
-    background:var(--amber); margin-right:6px;
-    animation:pulse 1.1s ease-in-out infinite;
-  }
-  @keyframes pulse{0%,100%{opacity:.3;}50%{opacity:1;}}
-  .actions{
-    display:flex; gap:10px;
-  }
-  .actions button{
-    flex:1;
-    background:var(--panel-2);
-    color:var(--text);
-    border:1px solid var(--line);
-  }
-  footer{
-    margin-top:32px; z-index:1;
-    font-family:'JetBrains Mono',monospace;
-    font-size:11px;
-    color:var(--muted);
-    text-align:center;
-  }
-  @media (prefers-reduced-motion: reduce){
-    .stage img, .status .dot{transition:none; animation:none;}
-  }
-</style>
-</head>
-<body>
-  <div class="safelight"></div>
-  <header>
-    <div class="eyebrow">Kamar Gelap</div>
-    <h1>Generator Gambar<span>.</span></h1>
-    <p class="sub">Tulis apa yang mau kamu lihat. Gambarnya "dicuci" langsung di layar.</p>
-  </header>
-
-  <main>
-    <div class="panel">
-      <textarea id="prompt" placeholder="cth: kucing oranye pakai jas hujan, hujan di gang kota tua, cahaya neon"></textarea>
-      <div class="row">
-        <select id="ratio">
-          <option value="1024x1024">Kotak</option>
-          <option value="1024x1536">Potret</option>
-          <option value="1536x1024">Lanskap</option>
-        </select>
-        <select id="style">
-          <option value="">Default</option>
-          <option value=", photorealistic, detailed, cinematic lighting">Realistis</option>
-          <option value=", anime style, vibrant, studio ghibli inspired">Anime</option>
-          <option value=", oil painting, textured brushstrokes, fine art">Lukisan</option>
-          <option value=", 3d render, octane render, soft lighting">3D Render</option>
-        </select>
-      </div>
-      <button id="generateBtn">Cuci Gambar</button>
-    </div>
-
-    <div class="stage" id="stage">
-      <div class="hint" id="hint">Belum ada gambar.<br>Isi prompt di atas, lalu tekan "Cuci Gambar".</div>
-      <img id="resultImg" alt="Hasil generate">
-      <div class="status" id="status"><span class="dot"></span>MEMBERKAS…</div>
-    </div>
-
-    <div class="actions" id="actions" style="display:none;">
-      <button id="downloadBtn">Unduh</button>
-      <button id="regenBtn">Cuci Ulang</button>
-    </div>
-  </main>
-
-  <footer>ditenagai oleh pollinations.ai — gratis, tanpa API key</footer>
-
-<script>
-  const promptEl = document.getElementById('prompt');
-  const ratioEl = document.getElementById('ratio');
-  const styleEl = document.getElementById('style');
-  const btn = document.getElementById('generateBtn');
-  const img = document.getElementById('resultImg');
-  const hint = document.getElementById('hint');
-  const status = document.getElementById('status');
-  const actions = document.getElementById('actions');
-  const downloadBtn = document.getElementById('downloadBtn');
-  const regenBtn = document.getElementById('regenBtn');
-
-  function buildUrl(seed){
-    const rawPrompt = promptEl.value.trim();
-    const fullPrompt = rawPrompt + styleEl.value;
-    const [w,h] = ratioEl.value.split('x');
-    const encoded = encodeURIComponent(fullPrompt);
-    return `https://image.pollinations.ai/prompt/${encoded}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
-  }
-
-  function generate(){
-    const rawPrompt = promptEl.value.trim();
-    if(!rawPrompt){
-      promptEl.focus();
-      promptEl.style.borderColor = '#c0524a';
-      setTimeout(()=>{ promptEl.style.borderColor = ''; }, 900);
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = 'Sedang Mencuci…';
-    hint.style.display = 'none';
-    status.classList.add('show');
-    img.classList.remove('developed');
-    actions.style.display = 'none';
-
-    const seed = Math.floor(Math.random()*1000000);
-    const url = buildUrl(seed);
-
-    const loader = new Image();
-    loader.onload = () => {
-      img.src = url;
-      requestAnimationFrame(()=>{
-        img.classList.add('developed');
-      });
-      status.classList.remove('show');
-      btn.disabled = false;
-      btn.textContent = 'Cuci Gambar';
-      actions.style.display = 'flex';
-    };
-    loader.onerror = () => {
-      status.classList.remove('show');
-      btn.disabled = false;
-      btn.textContent = 'Cuci Gambar';
-      hint.style.display = 'block';
-      hint.textContent = 'Gagal memuat gambar. Coba lagi ya.';
     };
     loader.src = url;
   }
